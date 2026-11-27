@@ -203,6 +203,45 @@ final class CoreRetryPolicyTests: XCTestCase {
         XCTAssertEqual(CoreMockProtocol.requests.count, 1, "a moderation block is never replayed")
     }
 
+    /// The body and header deprecated_models.go writes for a request naming
+    /// a deprecated model.
+    private func modelDeprecatedReply() -> CoreMockProtocol.Canned {
+        .init(
+            status: 400,
+            body: #"{"error":{"message":"model \"claude-sonnet-4-6\" is deprecated — use \"claude-sonnet-5-5\" (see /qai/v1/models)","type":"invalid_request","code":"MODEL_DEPRECATED"}}"#,
+            headers: ["Qai-Model-Replacement": "claude-sonnet-5-5"]
+        )
+    }
+
+    func testChatNamingADeprecatedModelIsTypedAndNotReplayed() async throws {
+        CoreMockProtocol.script([modelDeprecatedReply()])
+        let client = try makeMockClient()
+        do {
+            _ = try await client.chat(model: "claude-sonnet-4-6", messages: [.user("hi")])
+            XCTFail("expected an error")
+        } catch let error as QuantumError {
+            XCTAssertEqual(error.statusCode, 400)
+            XCTAssertEqual(error.typedCode, .modelDeprecated)
+            if case let .api(_, _, message, _) = error {
+                XCTAssertTrue(message.contains("claude-sonnet-5-5"))
+            }
+        }
+        XCTAssertEqual(CoreMockProtocol.requests.count, 1, "a 400 is final")
+    }
+
+    func testChatStreamNamingADeprecatedModelThrowsTheTypedCode() async throws {
+        CoreMockProtocol.script([modelDeprecatedReply()])
+        let client = try makeMockClient()
+        do {
+            for try await _ in client.chatStream(model: "claude-sonnet-4-6", messages: [.user("hi")]) {
+                XCTFail("no event expected")
+            }
+            XCTFail("expected an error")
+        } catch let error as QuantumError {
+            XCTAssertEqual(error.typedCode, .modelDeprecated)
+        }
+    }
+
     func testAFlatErrorEnvelopeYieldsItsCode() async throws {
         CoreMockProtocol.script([
             .init(status: 400, body: #"{"error":"invalid_request","message":"model is required"}"#,

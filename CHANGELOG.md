@@ -11,6 +11,13 @@ them is gone.
   2026-11-19 `GET /qai/v1/models` flags a chat model the gateway still lists
   and prices but refuses (400 `MODEL_DEPRECATED`), naming the model to use
   instead. Both are absent on served models and on older gateways.
+- `ErrorCode.modelDeprecated` types that refusal, from `chat`, `chatStream`
+  and every other route the gateway gates (agent, vision, missions,
+  workflows, cloudrun, media sessions, caches, jobs). The replacement is in
+  the message and in `ModelInfo.replacement`. The gateway also sends it in a
+  `Qai-Model-Replacement` header, which `QuantumError.api` does not carry
+  yet: the case's shape is part of the public API. A `switch` over
+  `ErrorCode` with no `default` needs the new case.
 
 ### Removed — SOURCE BREAKING
 - **Code scanner** (`/qai/v1/scanner/*`): `scannerScan`, `scannerUpload`,

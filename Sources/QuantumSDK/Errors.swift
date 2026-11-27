@@ -238,6 +238,11 @@ public enum ErrorCode: Sendable, Hashable {
     /// user can retry with different content.
     case contentRejected
     case modelNotAvailable
+    /// `MODEL_DEPRECATED`: the request named a model the gateway still lists
+    /// but no longer serves. The message names the replacement, as does
+    /// ``ModelInfo/replacement`` in the model list. Retrying with the same
+    /// model will not help.
+    case modelDeprecated
     /// The legacy `provider_error` / `upstream_error` types: the upstream
     /// provider failed and the gateway attached no finer code.
     case providerError
@@ -321,6 +326,7 @@ public enum ErrorCode: Sendable, Hashable {
         case "PROVIDER_FEATURE_DISALLOWED": self = .providerFeatureDisallowed
         case "CONTENT_REJECTED": self = .contentRejected
         case "MODEL_NOT_AVAILABLE": self = .modelNotAvailable
+        case "MODEL_DEPRECATED": self = .modelDeprecated
         case "provider_error", "upstream_error": self = .providerError
         case "INVALID_REQUEST", "invalid_request", "invalid_request_error", "bad_request", "missing_fields":
             self = .invalidRequest

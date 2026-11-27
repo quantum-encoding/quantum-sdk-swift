@@ -14,6 +14,7 @@ final class CoreErrorCodeTests: XCTestCase {
         XCTAssertEqual(ErrorCode(wire: "PROVIDER_FEATURE_DISALLOWED"), .providerFeatureDisallowed)
         XCTAssertEqual(ErrorCode(wire: "RATE_LIMITED_PER_KEY"), .rateLimitedPerKey)
         XCTAssertEqual(ErrorCode(wire: "INSUFFICIENT_BALANCE"), .insufficientBalance)
+        XCTAssertEqual(ErrorCode(wire: "MODEL_DEPRECATED"), .modelDeprecated)
     }
 
     func testLegacyLowercaseTypesFoldOntoTheMatchingCase() {
